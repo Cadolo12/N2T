@@ -14,5 +14,10 @@ CHIP PC {
     OUT out[16];
     
     PARTS:
-    //// Replace this comment with your code.
+    Inc16(in = o, out = o1);
+
+    Mux16(a = o, b = o1, sel = inc, out = i);
+    Mux16(a = i, b = in, sel = load, out = l);
+    Mux16(a = l, b = false, sel = reset, out = r);
+    Register(in = r, load = true, out = out, out = o);
 }
