@@ -8,19 +8,4 @@
 // The algorithm is based on repetitive addition.
 
 //// Replace this comment with your code.
-
-// n = R0
-// i = 0
-// sum = 0
-
-// (LOOP)
-// IF i >= n GOTO RESULT
-// sum = sum + R1
-// i = i + 1
-// GOTO LOOP
-
-// (RESULT)
-// R2 = sum
-
-// (END)
-// GOTO END
+// hi
