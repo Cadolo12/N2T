@@ -33,4 +33,37 @@ CHIP CPU {
 
     PARTS:
 	//// Replace this comment with your code.
+
+
+    // A Register
+    ARegister(in=inA ,load=loadA ,out=A, out[0..14]=addressM ); 
+
+    // D Register
+    DRegister(in=Ofeed ,load=instruction[4] ,out=D ); 
+
+    // ALU 
+    ALU(x=D ,y=AM ,zx=instruction[11] ,nx=instruction[10] ,zy=instruction[9] ,ny=instruction[8] ,f=instruction[7] ,no=instruction[6] ,out=Ofeed, out=outM ,zr= ALUzr,ng=ALUng );
+
+    // PC 
+    PC(in=A ,load=jmp ,inc=true ,reset=reset ,out[0..14]=pc ); 
+
+    // Others
+    Or(a=Ains ,b=instruction[5] ,out=loadA ); 
+    Mux16(a=Ofeed ,b=instruction ,sel=Ains ,out=inA ); 
+    Mux16(a=A ,b=inM ,sel=instruction[12] ,out=AM ); 
+
+
+    Not(in=ALUzr, out=nALUzr);
+    Not(in=ALUng, out=nALUng);
+    And(a=ALUzr ,b=instruction[1] ,out=zrj2 ); 
+    And(a=ALUng ,b=instruction[2] ,out=ngj1 ); 
+    And(a=nALUng,b=nALUzr,out=nzrnng ); 
+    And(a=nzrnng,b=instruction[0],out=nzrnngj3 ); 
+    Or(a=zrj2 ,b=ngj1 ,out=p1 ); 
+    Or(a=nzrnngj3 ,b=p1 ,out=jmpIfC ); 
+    And(a=jmpIfC ,b=instruction[15] ,out=jmp ); 
+    And(a=instruction[3] ,b=instruction[15] ,out=writeM ); 
+
+    Not(in=instruction[15], out=Ains);
+
 }
