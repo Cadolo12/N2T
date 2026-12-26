@@ -8,4 +8,57 @@
 // The algorithm is based on repetitive addition.
 
 //// Replace this comment with your code.
-// hi
+
+
+//R2 = 0
+@R2
+M = 0
+
+// i = 0
+@i 
+M = 0
+
+// sum = 0
+@sum 
+M = 0
+
+// n = R0
+@R0
+D = M
+@n 
+M = D
+
+(LOOP)
+// if i >= n GOTO RESULT
+@n 
+D = M
+@i 
+D = M - D
+@RESULT 
+D;JGE
+
+// i += 1
+@i 
+M = M + 1
+
+// sum += R1
+@R1 
+D = M
+@sum 
+M = M + D
+
+// GOTO LOOP
+@LOOP 
+0;JMP 
+
+(RESULT)
+// R2 = sum
+@sum 
+D = M
+@R2 
+M = D
+
+(END)
+// GOTO END
+@END 
+0; JMP
