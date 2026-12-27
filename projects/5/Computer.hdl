@@ -19,4 +19,10 @@ CHIP Computer {
 
     PARTS:
     //// Replace this comment with your code.
+    CPU(inM=memOut ,instruction=currentIns ,reset=reset ,outM=compOut ,writeM=loadMem ,addressM=addrM ,pc=nextIns );
+
+    Memory(in=compOut ,load=loadMem ,address=addrM ,out=memOut );
+    
+    ROM32K(address=nextIns ,out=currentIns ); 
+
 }
