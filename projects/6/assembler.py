@@ -22,11 +22,18 @@
 # ACTUAL IMPLEMENTATION
 import supportLib as sl
 from pathlib import Path
+import argparse
 
 
+# modify the input file path so i can input from cmd line arguments 
+parser = argparse.ArgumentParser(description="Assemble a Hack .asm file.")
+parser.add_argument("input_file", type=Path, help="Path to the input .asm file")
+args = parser.parse_args()
+
+input_file: Path = args.input_file
 
 # read an input file with .asm extension line by line
-input_file = Path(__file__).parent / "max" / "Max.asm"
+# input_file = Path(__file__).parent / "pong" / "Pong.asm"
 with open(input_file, "r") as f:
     lut = sl.LookUpTable()
     lcount = 0
@@ -63,21 +70,24 @@ with open(input_file, "r") as f:
     output_file = input_file.with_suffix(".hack")
 
     # 2nd Pass: Process each line again and encode the instructions
-    for line in script:
-        processed_line = sl.process_line(line)
-        if processed_line == "empty" or processed_line == "comment" or processed_line[0] == "(":
-            continue
-        else:
-            print(f"{processed_line}\n") # Debug line to show the processed line
-            if processed_line[0] == "@":
-                translated_line = "@"+str(lut.get_address(processed_line[1:]))
-                line = sl.AInstruction(translated_line)
-                print (f"AIns: {line.address}\n") # Debug line to show the A-instruction encoding
+    with open(output_file, "w") as f_out:
+        for line in script:
+            processed_line = sl.process_line(line)
+            if processed_line == "empty" or processed_line == "comment" or processed_line[0] == "(":
+                continue
             else:
-                line = sl.CInstruction(processed_line)
-                print (f"Dest: {line.dest}, Comp: {line.comp}, Jump: {line.jump}\n") # Debug line to show the C-instruction components
-            machine_code = line.encode()
-            print(f"Machine Code: {machine_code}\n") # Debug line to show the machine code
-            # write the machine code to the output file
-            with open(output_file, "a") as f_out:
+                print(f"{processed_line}\n") # Debug line to show the processed line
+                if processed_line[0] == "@":
+                    if not(processed_line[1:].isdigit()):
+                        translated_line = "@"+str(lut.get_address(processed_line[1:]))
+                    else:
+                        translated_line = processed_line
+                    line = sl.AInstruction(translated_line)
+                    print (f"AIns: {line.address}\n") # Debug line to show the A-instruction encoding
+                else:
+                    line = sl.CInstruction(processed_line)
+                    print (f"Dest: {line.dest}, Comp: {line.comp}, Jump: {line.jump}\n") # Debug line to show the C-instruction components
+                machine_code = line.encode()
+                print(f"Machine Code: {machine_code}\n") # Debug line to show the machine code
+                # write the machine code to the output file
                 f_out.write(machine_code + "\n")
